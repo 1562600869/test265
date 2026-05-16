@@ -1,0 +1,755 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>技术问答平台</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #f6f8fa;
+            color: #24292f;
+            line-height: 1.6;
+        }
+        .header {
+            background: #24292f;
+            color: white;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .header h1 {
+            font-size: 1.5rem;
+        }
+        .nav {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+        }
+        .btn {
+            padding: 0.5rem 1rem;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: background 0.2s;
+        }
+        .btn-primary {
+            background: #2ea44f;
+            color: white;
+        }
+        .btn-primary:hover {
+            background: #2c974b;
+        }
+        .btn-secondary {
+            background: #f6f8fa;
+            color: #24292f;
+            border: 1px solid #d1d9e0;
+        }
+        .btn-secondary:hover {
+            background: #eaeef2;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 0 2rem;
+            display: grid;
+            grid-template-columns: 1fr 300px;
+            gap: 2rem;
+        }
+        .main-content {
+            background: white;
+            border-radius: 8px;
+            padding: 1.5rem;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+        .sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+        .card {
+            background: white;
+            border-radius: 8px;
+            padding: 1rem;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+        .card h3 {
+            margin-bottom: 1rem;
+            font-size: 1.1rem;
+            border-bottom: 1px solid #d1d9e0;
+            padding-bottom: 0.5rem;
+        }
+        .search-box {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid #d1d9e0;
+            border-radius: 6px;
+            font-size: 1rem;
+            margin-bottom: 1rem;
+        }
+        .question-list {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+        .question-item {
+            padding: 1rem;
+            border: 1px solid #d1d9e0;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: border-color 0.2s;
+        }
+        .question-item:hover {
+            border-color: #0969da;
+        }
+        .question-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #0969da;
+            margin-bottom: 0.5rem;
+        }
+        .question-meta {
+            font-size: 0.85rem;
+            color: #656d76;
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+        }
+        .tags {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+            margin: 0.5rem 0;
+        }
+        .tag {
+            background: #ddf4ff;
+            color: #0969da;
+            padding: 0.2rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.8rem;
+        }
+        .bounty {
+            background: #fff3cd;
+            color: #856404;
+            padding: 0.2rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+        .vote-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.25rem;
+        }
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+        .modal.active {
+            display: flex;
+        }
+        .modal-content {
+            background: white;
+            padding: 2rem;
+            border-radius: 8px;
+            width: 90%;
+            max-width: 600px;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        .modal-title {
+            font-size: 1.3rem;
+            margin-bottom: 1.5rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 1px solid #d1d9e0;
+        }
+        .form-group {
+            margin-bottom: 1rem;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+        }
+        .form-group input,
+        .form-group textarea {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid #d1d9e0;
+            border-radius: 6px;
+            font-size: 1rem;
+        }
+        .form-group textarea {
+            min-height: 150px;
+            font-family: monospace;
+        }
+        .form-actions {
+            display: flex;
+            gap: 1rem;
+            justify-content: flex-end;
+            margin-top: 1.5rem;
+        }
+        .question-detail {
+            display: none;
+        }
+        .question-detail.active {
+            display: block;
+        }
+        .question-detail-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 1rem;
+        }
+        .back-btn {
+            margin-bottom: 1rem;
+            color: #0969da;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .vote-controls {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.5rem;
+            margin-right: 1rem;
+        }
+        .vote-btn {
+            width: 30px;
+            height: 30px;
+            border: none;
+            background: transparent;
+            cursor: pointer;
+            font-size: 1.2rem;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .vote-btn.upvoted {
+            color: #2ea44f;
+        }
+        .vote-btn.downvoted {
+            color: #cf222e;
+        }
+        .vote-score {
+            font-weight: 600;
+            font-size: 1.1rem;
+        }
+        .question-body {
+            display: flex;
+        }
+        .question-content {
+            flex: 1;
+        }
+        .answer-section {
+            margin-top: 2rem;
+            padding-top: 2rem;
+            border-top: 2px solid #d1d9e0;
+        }
+        .answer-item {
+            display: flex;
+            padding: 1rem;
+            border-bottom: 1px solid #d1d9e0;
+        }
+        .answer-item.best {
+            background: #f0fff4;
+            border: 2px solid #2ea44f;
+            border-radius: 6px;
+        }
+        .best-badge {
+            background: #2ea44f;
+            color: white;
+            padding: 0.2rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            margin-left: 0.5rem;
+        }
+        .answer-form {
+            margin-top: 2rem;
+        }
+        pre {
+            background: #f6f8fa;
+            padding: 1rem;
+            border-radius: 6px;
+            overflow-x: auto;
+            margin: 1rem 0;
+        }
+        code {
+            font-family: 'Fira Code', 'Consolas', monospace;
+            font-size: 0.9rem;
+        }
+        .code-keyword { color: #cf222e; font-weight: 600; }
+        .code-string { color: #0a3069; }
+        .code-comment { color: #656d76; font-style: italic; }
+        .code-function { color: #8250df; }
+        .code-number { color: #0550ae; }
+        .code-variable { color: #953800; }
+        .user-points {
+            background: #fff3cd;
+            color: #856404;
+            padding: 0.3rem 0.6rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+        .ranking-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.5rem 0;
+            border-bottom: 1px solid #f0f3f6;
+        }
+        .ranking-item:first-child {
+            color: #92400e;
+            font-weight: 600;
+        }
+        .accept-btn {
+            background: #2ea44f;
+            color: white;
+            padding: 0.3rem 0.6rem;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            margin-top: 0.5rem;
+        }
+        .accept-btn:hover {
+            background: #2c974b;
+        }
+        .status-closed {
+            background: #656d76;
+            color: white;
+            padding: 0.2rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.8rem;
+        }
+        .status-expired {
+            background: #f59e0b;
+            color: white;
+            padding: 0.2rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.8rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>💻 技术问答平台</h1>
+        <div class="nav" id="nav-auth">
+            <button class="btn btn-secondary" onclick="showModal('login')">登录</button>
+            <button class="btn btn-primary" onclick="showModal('register')">注册</button>
+        </div>
+        <div class="nav" id="nav-user" style="display: none;">
+            <span class="user-points" id="user-points">积分: 0</span>
+            <span id="username-display"></span>
+            <button class="btn btn-secondary" onclick="logout()">退出</button>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="main-content">
+            <div id="question-list-view">
+                <input type="text" class="search-box" placeholder="搜索问题..." id="search-input" onkeyup="handleSearch(event)">
+                <button class="btn btn-primary" style="margin-bottom: 1rem;" onclick="showModal('ask')">提问</button>
+                <div class="question-list" id="question-list"></div>
+            </div>
+
+            <div class="question-detail" id="question-detail-view">
+                <div class="back-btn" onclick="showQuestionList()">← 返回列表</div>
+                <div id="question-detail-content"></div>
+            </div>
+        </div>
+
+        <div class="sidebar">
+            <div class="card">
+                <h3>🏆 积分排行榜</h3>
+                <div id="rankings"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="login-modal">
+        <div class="modal-content">
+            <div class="modal-title">登录</div>
+            <div class="form-group">
+                <label>用户名</label>
+                <input type="text" id="login-username">
+            </div>
+            <div class="form-group">
+                <label>密码</label>
+                <input type="password" id="login-password">
+            </div>
+            <div class="form-actions">
+                <button class="btn btn-secondary" onclick="hideModal('login')">取消</button>
+                <button class="btn btn-primary" onclick="login()">登录</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="register-modal">
+        <div class="modal-content">
+            <div class="modal-title">注册（注册即送100积分）</div>
+            <div class="form-group">
+                <label>用户名</label>
+                <input type="text" id="register-username">
+            </div>
+            <div class="form-group">
+                <label>密码</label>
+                <input type="password" id="register-password">
+            </div>
+            <div class="form-actions">
+                <button class="btn btn-secondary" onclick="hideModal('register')">取消</button>
+                <button class="btn btn-primary" onclick="register()">注册</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="ask-modal">
+        <div class="modal-content">
+            <div class="modal-title">发布问题</div>
+            <div class="form-group">
+                <label>标题</label>
+                <input type="text" id="ask-title">
+            </div>
+            <div class="form-group">
+                <label>描述（使用```包裹代码块）</label>
+                <textarea id="ask-description" placeholder="描述您的问题，使用```代码块```来包裹代码"></textarea>
+            </div>
+            <div class="form-group">
+                <label>技术标签（逗号分隔）</label>
+                <input type="text" id="ask-tags" placeholder="go, javascript, python">
+            </div>
+            <div class="form-group">
+                <label>悬赏积分（提问扣5积分）</label>
+                <input type="number" id="ask-bounty" min="0" value="0">
+            </div>
+            <div class="form-actions">
+                <button class="btn btn-secondary" onclick="hideModal('ask')">取消</button>
+                <button class="btn btn-primary" onclick="askQuestion()">发布</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentUser = null;
+        let currentQuestionId = null;
+
+        document.addEventListener('DOMContentLoaded', function() {
+            checkLogin();
+            loadQuestions();
+            loadRankings();
+        });
+
+        function highlightCode(code) {
+            code = code.replace(/(&lt;|<|^|\s)(fn|func|def|class|return|if|else|for|while|import|from|const|let|var|function|return|new|try|catch|throw|async|await|break|continue)(?=\s|$|&gt;|>)/g, '$1<span class="code-keyword">$2</span>');
+            code = code.replace(/(["'`])(?:(?=(\\?))\2.)*?\1/g, '<span class="code-string">$&</span>');
+            code = code.replace(/(\/\/.*$|#.*$|\/\*[\s\S]*?\*\/)/gm, '<span class="code-comment">$1</span>');
+            code = code.replace(/([a-zA-Z_][a-zA-Z0-9_]*)(?=\s*\()/g, '<span class="code-function">$1</span>');
+            code = code.replace(/\b(\d+\.?\d*)\b/g, '<span class="code-number">$1</span>');
+            return code;
+        }
+
+        function parseContent(content) {
+            content = content.replace(/</g, '&lt;').replace(/>/g, '&gt;');
+            content = content.replace(/```(\w*)\n([\s\S]*?)```/g, function(match, lang, code) {
+                return '<pre><code>' + highlightCode(code) + '</code></pre>';
+            });
+            content = content.replace(/`([^`]+)`/g, '<code>$1</code>');
+            content = content.replace(/\n/g, '<br>');
+            return content;
+        }
+
+        function showModal(name) {
+            document.getElementById(name + '-modal').classList.add('active');
+        }
+
+        function hideModal(name) {
+            document.getElementById(name + '-modal').classList.remove('active');
+        }
+
+        async function checkLogin() {
+            try {
+                const res = await fetch('/api/user');
+                if (res.ok) {
+                    currentUser = await res.json();
+                    updateUserDisplay();
+                }
+            } catch (e) {}
+        }
+
+        function updateUserDisplay() {
+            if (currentUser) {
+                document.getElementById('nav-auth').style.display = 'none';
+                document.getElementById('nav-user').style.display = 'flex';
+                document.getElementById('username-display').textContent = currentUser.username;
+                document.getElementById('user-points').textContent = '积分: ' + currentUser.points;
+            } else {
+                document.getElementById('nav-auth').style.display = 'flex';
+                document.getElementById('nav-user').style.display = 'none';
+            }
+        }
+
+        async function register() {
+            const username = document.getElementById('register-username').value;
+            const password = document.getElementById('register-password').value;
+            const res = await fetch('/api/register', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ username, password })
+            });
+            if (res.ok) {
+                currentUser = await res.json();
+                updateUserDisplay();
+                hideModal('register');
+                loadRankings();
+            } else {
+                alert('注册失败，用户名可能已存在');
+            }
+        }
+
+        async function login() {
+            const username = document.getElementById('login-username').value;
+            const password = document.getElementById('login-password').value;
+            const res = await fetch('/api/login', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ username, password })
+            });
+            if (res.ok) {
+                currentUser = await res.json();
+                updateUserDisplay();
+                hideModal('login');
+                loadRankings();
+            } else {
+                alert('登录失败');
+            }
+        }
+
+        function logout() {
+            document.cookie = 'user_id=; path=/; max-age=0';
+            currentUser = null;
+            updateUserDisplay();
+            loadQuestions();
+        }
+
+        async function loadQuestions() {
+            const res = await fetch('/api/questions');
+            const questions = await res.json();
+            renderQuestions(questions);
+        }
+
+        function renderQuestions(questions) {
+            const container = document.getElementById('question-list');
+            container.innerHTML = questions.map(q => `
+                <div class="question-item" onclick="showQuestionDetail(${q.id})">
+                    <div class="question-title">${q.title}</div>
+                    <div class="tags">
+                        ${(q.tags || '').split(',').filter(t => t).map(t => `<span class="tag">${t.trim()}</span>`).join('')}
+                        ${q.bounty > 0 ? `<span class="bounty">💰 ${q.bounty}积分</span>` : ''}
+                        ${q.display_status === 'closed' ? '<span class="status-closed">已关闭</span>' : ''}
+                        ${q.display_status === 'expired' ? '<span class="status-expired">已过期</span>' : ''}
+                    </div>
+                    <div class="question-meta">
+                        <span class="vote-badge">👍 ${q.upvotes} 👎 ${q.downvotes}</span>
+                        <span>作者: ${q.author_name}</span>
+                        <span>${new Date(q.created_at).toLocaleString()}</span>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        async function handleSearch(e) {
+            if (e.key === 'Enter') {
+                const query = document.getElementById('search-input').value;
+                if (query) {
+                    const res = await fetch('/api/search?q=' + encodeURIComponent(query));
+                    const questions = await res.json();
+                    renderQuestions(questions);
+                } else {
+                    loadQuestions();
+                }
+            }
+        }
+
+        async function showQuestionDetail(id) {
+            currentQuestionId = id;
+            document.getElementById('question-list-view').style.display = 'none';
+            document.getElementById('question-detail-view').classList.add('active');
+            
+            const res = await fetch('/api/questions/' + id);
+            const data = await res.json();
+            renderQuestionDetail(data.question, data.answers);
+        }
+
+        function showQuestionList() {
+            document.getElementById('question-list-view').style.display = 'block';
+            document.getElementById('question-detail-view').classList.remove('active');
+            loadQuestions();
+        }
+
+        function renderQuestionDetail(q, answers) {
+            const container = document.getElementById('question-detail-content');
+            container.innerHTML = `
+                <div class="question-detail-header">
+                    <h2>${q.title}</h2>
+                    <div>
+                        ${q.bounty > 0 ? `<span class="bounty">💰 悬赏 ${q.bounty} 积分</span>` : ''}
+                        ${q.display_status === 'closed' ? '<span class="status-closed">已关闭</span>' : ''}
+                        ${q.display_status === 'expired' ? '<span class="status-expired">已过期</span>' : ''}
+                    </div>
+                </div>
+                <div class="tags">
+                    ${(q.tags || '').split(',').filter(t => t).map(t => `<span class="tag">${t.trim()}</span>`).join('')}
+                </div>
+                <div class="question-meta" style="margin-bottom: 1rem;">
+                    <span>作者: ${q.author_name}</span>
+                    <span>${new Date(q.created_at).toLocaleString()}</span>
+                </div>
+                <div class="question-body">
+                    <div class="vote-controls">
+                        <button class="vote-btn ${q.user_vote === 1 ? 'upvoted' : ''}" onclick="vote('question', ${q.id}, 1)">▲</button>
+                        <span class="vote-score">${q.upvotes - q.downvotes}</span>
+                        <button class="vote-btn ${q.user_vote === -1 ? 'downvoted' : ''}" onclick="vote('question', ${q.id}, -1)">▼</button>
+                    </div>
+                    <div class="question-content">
+                        ${parseContent(q.description)}
+                    </div>
+                </div>
+
+                <div class="answer-section">
+                    <h3 style="margin-bottom: 1rem;">回答 (${answers.length})</h3>
+                    ${answers.map(a => `
+                        <div class="answer-item ${a.is_best ? 'best' : ''}">
+                            <div class="vote-controls">
+                                <button class="vote-btn ${a.user_vote === 1 ? 'upvoted' : ''}" onclick="vote('answer', ${a.id}, 1)">▲</button>
+                                <span class="vote-score">${a.upvotes - a.downvotes}</span>
+                                <button class="vote-btn ${a.user_vote === -1 ? 'downvoted' : ''}" onclick="vote('answer', ${a.id}, -1)">▼</button>
+                            </div>
+                            <div class="question-content">
+                                ${a.is_best ? '<span class="best-badge">✓ 最佳答案</span>' : ''}
+                                ${parseContent(a.content)}
+                                <div class="question-meta" style="margin-top: 1rem;">
+                                    <span>作者: ${a.author_name}</span>
+                                    <span>${new Date(a.created_at).toLocaleString()}</span>
+                                </div>
+                                ${currentUser && currentUser.id === q.author_id && q.status === 'open' && !a.is_best ? 
+                                    `<button class="accept-btn" onclick="acceptAnswer(${a.id})">采纳为最佳答案</button>` : ''}
+                            </div>
+                        </div>
+                    `).join('')}
+
+                    ${currentUser ? `
+                        <div class="answer-form">
+                            <h4 style="margin-bottom: 1rem;">你的回答</h4>
+                            <div class="form-group">
+                                <textarea id="answer-content" placeholder="使用```包裹代码块..." style="min-height: 120px;"></textarea>
+                            </div>
+                            <button class="btn btn-primary" onclick="submitAnswer()">提交回答（+10积分）</button>
+                        </div>
+                    ` : '<p style="margin-top: 2rem;">请先登录后再回答</p>'}
+                </div>
+            `;
+        }
+
+        async function askQuestion() {
+            if (!currentUser) {
+                alert('请先登录');
+                return;
+            }
+            const title = document.getElementById('ask-title').value;
+            const description = document.getElementById('ask-description').value;
+            const tags = document.getElementById('ask-tags').value;
+            const bounty = parseInt(document.getElementById('ask-bounty').value);
+
+            const res = await fetch('/api/questions', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ title, description, tags, bounty })
+            });
+
+            if (res.ok) {
+                hideModal('ask');
+                await checkLogin();
+                loadQuestions();
+            } else {
+                alert('发布失败，可能积分不足');
+            }
+        }
+
+        async function vote(targetType, targetId, voteType) {
+            if (!currentUser) {
+                alert('请先登录');
+                return;
+            }
+            await fetch('/api/vote', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ target_type: targetType, target_id: targetId, vote_type: voteType })
+            });
+            if (targetType === 'question') {
+                showQuestionDetail(currentQuestionId);
+            } else {
+                showQuestionDetail(currentQuestionId);
+            }
+            await checkLogin();
+            loadRankings();
+        }
+
+        async function submitAnswer() {
+            const content = document.getElementById('answer-content').value;
+            const res = await fetch('/api/answers', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ question_id: currentQuestionId, content })
+            });
+            if (res.ok) {
+                await checkLogin();
+                showQuestionDetail(currentQuestionId);
+                loadRankings();
+            }
+        }
+
+        async function acceptAnswer(answerId) {
+            const res = await fetch('/api/accept', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ answer_id: answerId })
+            });
+            if (res.ok) {
+                await checkLogin();
+                showQuestionDetail(currentQuestionId);
+                loadRankings();
+            }
+        }
+
+        async function loadRankings() {
+            const res = await fetch('/api/rankings');
+            const users = await res.json();
+            const container = document.getElementById('rankings');
+            container.innerHTML = users.map((u, i) => `
+                <div class="ranking-item">
+                    <span>${i + 1}. ${u.username}</span>
+                    <span>${u.points} 分</span>
+                </div>
+            `).join('');
+        }
+    </script>
+</body>
+</html>
